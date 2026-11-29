@@ -43,11 +43,9 @@ Consumer читает подтверждённые Kafka позиции из man
 sqlite3 -readonly data/output.db 'SELECT team, gold, silver, bronze, total FROM paris_2024_medals ORDER BY total DESC LIMIT 10;'
 sqlite3 -readonly data/output.db 'PRAGMA integrity_check;'
 python -m json.tool data/verification.json
-python main.py
-python report/build_report.py
 ```
 
-Перед сборкой PDF повторите запуск на фиксированном снимке, если последним был запуск с `--live`. Генератор сверяет контрольные суммы снимка и графиков с метриками прогона.
+PDF-отчёт содержит результаты прогона на сохранённом снимке `data/raw_data.json`.
 
 - [Словарь данных](docs/data_dictionary.md)
 - [Разбор пайплайна для защиты](docs/study_guide_ru.md)
