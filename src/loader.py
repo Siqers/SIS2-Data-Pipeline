@@ -1,78 +1,69 @@
-"""Upsert events into SQLite and compare complete, ordered table snapshots."""
+"""Upsert Paris 2024 medal rows into SQLite and verify idempotency."""
 import hashlib
 import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from src.api_client import INDICATORS, MEDALS
+
 DATABASE = Path("data/output.db")
-COLUMNS = (
-    "event_id", "magnitude", "magnitude_type", "event_type", "status", "network",
-    "place", "event_time", "updated_time", "longitude", "latitude", "depth_km",
-    "relative_amplitude", "depth_class",
-)
-CREATE_TABLE = """
-CREATE TABLE IF NOT EXISTS events (
-    event_id TEXT PRIMARY KEY NOT NULL,
-    magnitude REAL NOT NULL CHECK (magnitude BETWEEN -5 AND 10),
-    magnitude_type TEXT NOT NULL,
-    event_type TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('automatic', 'reviewed')),
-    network TEXT NOT NULL,
-    place TEXT NOT NULL,
-    event_time TEXT NOT NULL,
-    updated_time TEXT NOT NULL,
-    longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
-    latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
-    depth_km REAL NOT NULL CHECK (depth_km BETWEEN -15 AND 800),
-    relative_amplitude REAL NOT NULL CHECK (relative_amplitude > 0),
-    depth_class TEXT NOT NULL CHECK (depth_class IN ('shallow', 'intermediate', 'deep')),
-    CHECK (updated_time >= event_time)
+TABLE = "paris_2024_medals"
+COLUMNS = ("team", "economy_code", *MEDALS, *INDICATORS, "medals_per_million")
+CREATE_TABLE = f"""
+CREATE TABLE IF NOT EXISTS {TABLE} (
+    team TEXT PRIMARY KEY NOT NULL,
+    economy_code TEXT,
+    gold INTEGER NOT NULL CHECK (gold >= 0),
+    silver INTEGER NOT NULL CHECK (silver >= 0),
+    bronze INTEGER NOT NULL CHECK (bronze >= 0),
+    total INTEGER NOT NULL CHECK (total > 0 AND total = gold + silver + bronze),
+    population REAL CHECK (population > 0),
+    gdp_per_capita REAL CHECK (gdp_per_capita > 0),
+    medals_per_million REAL CHECK (medals_per_million > 0)
 )
 """
 
 
 def load_and_verify(data, path=DATABASE):
+    if data.empty:
+        raise ValueError("Cannot replace the medal table with an empty dataset")
     path.parent.mkdir(parents=True, exist_ok=True)
     names = ", ".join(COLUMNS)
     assignments = ", ".join(f"{column} = excluded.{column}" for column in COLUMNS[1:])
     placeholders = ", ".join("?" for _ in COLUMNS)
-    differences = " OR ".join(f"events.{column} IS NOT excluded.{column}" for column in COLUMNS[1:])
+    differences = " OR ".join(f"{TABLE}.{column} IS NOT excluded.{column}" for column in COLUMNS[1:])
     upsert = f"""
-        INSERT INTO events ({names}) VALUES ({placeholders})
-        ON CONFLICT(event_id) DO UPDATE SET {assignments}
-        WHERE excluded.updated_time >= events.updated_time AND ({differences})
+        INSERT INTO {TABLE} ({names}) VALUES ({placeholders})
+        ON CONFLICT(team) DO UPDATE SET {assignments}
+        WHERE {differences}
     """
-    values = data.loc[:, list(COLUMNS)].copy()
-    for column in ["event_time", "updated_time"]:
-        values[column] = values[column].dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    rows = list(values.itertuples(index=False, name=None))
-    with closing(sqlite3.connect(path)) as connection:
+    values = data.loc[:, list(COLUMNS)].astype(object)
+    rows = list(values.where(values.notna(), None).itertuples(index=False, name=None))
+    query = f"SELECT {names} FROM {TABLE} ORDER BY team"
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("BEGIN IMMEDIATE")
         connection.execute(CREATE_TABLE)
-        with connection:
-            connection.executemany(upsert, rows)
-            first = connection.execute(f"SELECT {names} FROM events ORDER BY event_id").fetchall()
-        with connection:
-            changes_before = connection.total_changes
-            connection.executemany(upsert, rows)
-            second_changes = connection.total_changes - changes_before
-            second = connection.execute(f"SELECT {names} FROM events ORDER BY event_id").fetchall()
-            count, distinct, earliest, latest = connection.execute(
-                "SELECT COUNT(*), COUNT(DISTINCT event_id), MIN(event_time), MAX(event_time) FROM events"
-            ).fetchone()
-            grouped = connection.execute(
-                "SELECT event_type, COUNT(*) FROM events GROUP BY event_type ORDER BY event_type"
-            ).fetchall()
-            integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
-    stored = len(set(values["event_id"]).intersection(row[0] for row in second))
-    if first != second or second_changes or stored != len(rows) or count != distinct or integrity != "ok":
-        raise RuntimeError("SQLite verification failed")
+        connection.executemany(upsert, rows)
+        team_parameters = ", ".join("?" for _ in rows)
+        connection.execute(
+            f"DELETE FROM {TABLE} WHERE team NOT IN ({team_parameters})",
+            [row[0] for row in rows],
+        )
+        first = connection.execute(query).fetchall()
+        changes_before = connection.total_changes
+        connection.executemany(upsert, rows)
+        second_changes = connection.total_changes - changes_before
+        second = connection.execute(query).fetchall()
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        stored = len(set(rows).intersection(second))
+        if first != second or second_changes or stored != len(rows) or len(second) != len(rows) or integrity != "ok":
+            raise RuntimeError("SQLite verification failed")
     return {
-        "stored_records": stored, "database_total": count, "distinct_ids": distinct,
-        "earliest_event_utc": earliest, "latest_event_utc": latest,
-        "database_event_types": dict(grouped), "integrity_check": integrity,
+        "stored_records": stored, "database_total": len(second), "integrity_check": integrity,
         "idempotency": {
-            "passed": True, "second_write_changes": second_changes, "first_count": len(first), "second_count": len(second),
+            "passed": True, "second_write_changes": second_changes,
+            "first_count": len(first), "second_count": len(second),
             "first_sha256": table_digest(first), "second_sha256": table_digest(second),
         },
     }

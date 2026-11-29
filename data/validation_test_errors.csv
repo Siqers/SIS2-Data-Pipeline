@@ -1,4 +1,11 @@
 schema_context,column,check,check_number,failure_case,index,source
-Column,event_id,str_matches('^[A-Za-z0-9_-]+$'),0,invalid id #,0,synthetic_control
-Column,event_time,not_nullable,,,2,synthetic_control
-Column,latitude,"in_range(-90, 90)",0,120.0,1,synthetic_control
+DataFrameSchema,team,total must equal the sum of the three medal counts and be positive,0,United States,2,synthetic_control
+DataFrameSchema,economy_code,total must equal the sum of the three medal counts and be positive,0,USA,2,synthetic_control
+DataFrameSchema,gold,total must equal the sum of the three medal counts and be positive,0,40.0,2,synthetic_control
+DataFrameSchema,silver,total must equal the sum of the three medal counts and be positive,0,44.0,2,synthetic_control
+DataFrameSchema,bronze,total must equal the sum of the three medal counts and be positive,0,42.0,2,synthetic_control
+DataFrameSchema,total,total must equal the sum of the three medal counts and be positive,0,127.0,2,synthetic_control
+DataFrameSchema,population,total must equal the sum of the three medal counts and be positive,0,340003797.0,2,synthetic_control
+DataFrameSchema,gdp_per_capita,total must equal the sum of the three medal counts and be positive,0,86169.6641581917,2,synthetic_control
+Column,team,str_matches('^\S.*$'),0,,0,synthetic_control
+Column,population,greater_than(0),1,-1.0,1,synthetic_control

@@ -1,173 +1,181 @@
 {
   "input_mode": "snapshot",
   "snapshot": "data/raw_data.json",
-  "snapshot_sha256": "bc07aa21569ba185b3dffcc3646af537b26f4c07e6e91d7d95470392ae83ddea",
-  "run_id": "4a10540c46c34151b2dd2e94d21533ee",
-  "collected_records": 200,
-  "published_messages": 200,
-  "consumed_messages": 200,
+  "snapshot_sha256": "fc7681d7023aa610878a5b3b9d9a540eee325368ecd4b85a64d735615251588b",
+  "run_id": "08b14a9476be45deb077a36aff8da4ac",
+  "collected_records": 92,
+  "published_messages": 92,
+  "consumed_messages": 92,
   "kafka_payloads_match_snapshot": true,
-  "valid_records": 200,
+  "valid_records": 92,
   "invalid_records": 0,
   "invalid_controls_rejected": 3,
   "control_failure_checks": {
     "0": [
-      "str_matches('^[A-Za-z0-9_-]+$')"
+      "str_matches('^\\S.*$')"
     ],
     "1": [
-      "in_range(-90, 90)"
+      "greater_than(0)"
     ],
     "2": [
-      "not_nullable"
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive",
+      "total must equal the sum of the three medal counts and be positive"
     ]
   },
   "missing_values_before_validation": {
-    "event_id": 0,
-    "magnitude": 0,
-    "magnitude_type": 0,
-    "event_type": 0,
-    "status": 0,
-    "network": 0,
-    "place": 0,
-    "event_time": 0,
-    "updated_time": 0,
-    "longitude": 0,
-    "latitude": 0,
-    "depth_km": 0
+    "team": 0,
+    "economy_code": 2,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0,
+    "total": 0,
+    "population": 3,
+    "gdp_per_capita": 5
   },
-  "cleaned_records": 200,
+  "cleaned_records": 92,
   "cleaning": {
     "missing_values_on_valid_rows": {
-      "event_id": 0,
-      "magnitude": 0,
-      "magnitude_type": 0,
-      "event_type": 0,
-      "status": 0,
-      "network": 0,
-      "place": 0,
-      "event_time": 0,
-      "updated_time": 0,
-      "longitude": 0,
-      "latitude": 0,
-      "depth_km": 0
+      "team": 0,
+      "economy_code": 2,
+      "gold": 0,
+      "silver": 0,
+      "bronze": 0,
+      "total": 0,
+      "population": 3,
+      "gdp_per_capita": 5
     },
-    "rows_with_duplicate_ids": 0,
-    "duplicates_removed": 0
+    "duplicates_removed": 0,
+    "teams_without_population": [
+      "Chinese Taipei",
+      "Individual Neutral Athletes",
+      "Refugee Olympic Team"
+    ],
+    "teams_without_gdp_per_capita": [
+      "Chinese Taipei",
+      "Cuba",
+      "Individual Neutral Athletes",
+      "North Korea",
+      "Refugee Olympic Team"
+    ]
   },
   "database": {
-    "stored_records": 200,
-    "database_total": 200,
-    "distinct_ids": 200,
-    "earliest_event_utc": "2026-11-23T21:12:51.950000Z",
-    "latest_event_utc": "2026-11-24T17:24:20.621000Z",
-    "database_event_types": {
-      "earthquake": 198,
-      "explosion": 2
-    },
+    "stored_records": 92,
+    "database_total": 92,
     "integrity_check": "ok",
     "idempotency": {
       "passed": true,
       "second_write_changes": 0,
-      "first_count": 200,
-      "second_count": 200,
-      "first_sha256": "28720c5bdd7654eb4fcf2dd664d8b4c8c7b9531aa267c407eeb9789d236ee4b2",
-      "second_sha256": "28720c5bdd7654eb4fcf2dd664d8b4c8c7b9531aa267c407eeb9789d236ee4b2"
+      "first_count": 92,
+      "second_count": 92,
+      "first_sha256": "eba4c2cd08fab73984ab1472c508448feaa00ee3e4bce2cbd10cb4b189d9ba12",
+      "second_sha256": "eba4c2cd08fab73984ab1472c508448feaa00ee3e4bce2cbd10cb4b189d9ba12"
     }
   },
   "eda": {
-    "numeric_statistics": {
-      "magnitude": {
-        "count": 200.0,
-        "mean": 1.8460000000000003,
-        "std": 1.1192531609028205,
-        "min": -0.66,
-        "25%": 1.07,
-        "50%": 1.795,
-        "75%": 2.22,
-        "max": 6.4
-      },
-      "depth_km": {
-        "count": 200.0,
-        "mean": 22.0306074876976,
-        "std": 48.222068600771145,
-        "min": -1.4,
-        "25%": 2.5000000000000027,
-        "50%": 7.224999904632565,
-        "75%": 20.775,
-        "max": 514.284
-      },
-      "relative_amplitude": {
-        "count": 200.0,
-        "mean": 16531.717571505218,
-        "std": 178509.11309948514,
-        "min": 0.21877616239495523,
-        "25%": 11.748975549395297,
-        "50%": 62.377617317083775,
-        "75%": 166.50350738366473,
-        "max": 2511886.4315095823
-      }
+    "medal_totals": {
+      "gold": 329,
+      "silver": 330,
+      "bronze": 385,
+      "total": 1044
     },
-    "categories": {
-      "event_type": {
-        "earthquake": 198,
-        "explosion": 2
+    "top_by_total": [
+      {
+        "team": "United States",
+        "total": 126
       },
-      "status": {
-        "automatic": 139,
-        "reviewed": 61
+      {
+        "team": "China",
+        "total": 91
       },
-      "network": {
-        "ak": 57,
-        "nc": 49,
-        "ci": 28,
-        "hv": 16,
-        "us": 13,
-        "uw": 9,
-        "pr": 8,
-        "tx": 7,
-        "av": 4,
-        "nn": 4,
-        "uu": 3,
-        "ok": 1,
-        "se": 1
+      {
+        "team": "Great Britain",
+        "total": 65
       },
-      "magnitude_type": {
-        "ml": 115,
-        "md": 72,
-        "mb": 10,
-        "mwr": 2,
-        "mww": 1
+      {
+        "team": "France",
+        "total": 64
       },
-      "depth_class": {
-        "shallow": 184,
-        "intermediate": 15,
-        "deep": 1
+      {
+        "team": "Australia",
+        "total": 53
+      },
+      {
+        "team": "Japan",
+        "total": 45
+      },
+      {
+        "team": "Italy",
+        "total": 40
+      },
+      {
+        "team": "Netherlands",
+        "total": 34
+      },
+      {
+        "team": "Germany",
+        "total": 33
+      },
+      {
+        "team": "South Korea",
+        "total": 32
       }
-    },
-    "by_event_type": {
-      "earthquake": {
-        "events": 198,
-        "mean_magnitude": 1.847,
-        "median_depth_km": 7.284
+    ],
+    "top_by_medals_per_million": [
+      {
+        "team": "Grenada",
+        "medals_per_million": 17.063827245812963
       },
-      "explosion": {
-        "events": 2,
-        "mean_magnitude": 1.745,
-        "median_depth_km": -0.64
-      }
-    },
-    "daily_counts": {
-      "2026-11-23": {
-        "earthquake": 18,
-        "explosion": 2
+      {
+        "team": "Dominica",
+        "medals_per_million": 15.104599350502228
       },
-      "2026-11-24": {
-        "earthquake": 180,
-        "explosion": 0
+      {
+        "team": "Saint Lucia",
+        "medals_per_million": 11.126936086879118
+      },
+      {
+        "team": "New Zealand",
+        "medals_per_million": 3.780718336483932
+      },
+      {
+        "team": "Bahrain",
+        "medals_per_million": 2.5178293792921123
+      },
+      {
+        "team": "Jamaica",
+        "medals_per_million": 2.1132899521868147
+      },
+      {
+        "team": "Hungary",
+        "medals_per_million": 1.9870184944360867
+      },
+      {
+        "team": "Australia",
+        "medals_per_million": 1.9489388322237988
+      },
+      {
+        "team": "Cape Verde",
+        "medals_per_million": 1.9052082678417992
+      },
+      {
+        "team": "Netherlands",
+        "medals_per_million": 1.8895728092695774
       }
-    },
-    "reviewed_shallow_earthquakes_magnitude_at_least_2_5": 23,
-    "event_time_min": "2026-11-23T21:12:51.950000+00:00",
-    "event_time_max": "2026-11-24T17:24:20.621000+00:00"
+    ],
+    "teams_with_population": 89,
+    "teams_with_gdp": 87,
+    "spearman_gdp_vs_medals": 0.40725969864170936
+  },
+  "figures": "figures",
+  "figure_sha256": {
+    "medal_totals.png": "30976475aa3451b6602d7693d2d67a97cf843c8320a4bc76df0e1a37af576a8c",
+    "medals_per_million.png": "5a7e9267c13dd35e30e677015f19a2e3d1e6f31fa59bea4f114803b7f42dd304",
+    "gdp_vs_medals.png": "2df683db807c278b887ed98f046c6d4562cf1b1e2f3f42642e8f960402560c90"
   }
 }

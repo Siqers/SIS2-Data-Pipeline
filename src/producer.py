@@ -10,7 +10,7 @@ from kafka.errors import KafkaError
 from src.api_client import SNAPSHOT, read_snapshot
 
 BROKER = "localhost:9092"
-TOPIC = "sis2-data"
+TOPIC = "sis2-paris-2024"
 MANIFEST = Path("data/kafka_run.json")
 
 

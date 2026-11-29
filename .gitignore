@@ -12,3 +12,4 @@ data/*.db-shm
 data/*.db-wal
 .matplotlib/
 figures/live/
+figures/analysis/
