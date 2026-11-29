@@ -14,7 +14,8 @@ METRICS = Path("data/verification.json")
 OUTPUT = Path("report/project_report.pdf")
 NAVY = "#142c40"
 TEAL = "#216869"
-STUDENT_NAME = "Toktagul Yerdaulet Yermekuly"
+YERDAULET_NAME = "Toktagul Yerdaulet Yermekuly"
+NURALY_NAME = "Amankulov Nuraly"
 
 
 def page(pdf, number, title):
@@ -111,7 +112,7 @@ def build():
         f = page(pdf, 1, "USGS Earthquake Data Pipeline")
         paragraph(f, .79, "SIS 2  |  Data Collection & Preparation")
         paragraph(f, .73, "Kazakh-British Technical University (KBTU)")
-        paragraph(f, .60, f"Student: {STUDENT_NAME}")
+        paragraph(f, .60, f"Team members: {YERDAULET_NAME}, {NURALY_NAME}")
         paragraph(f, .56, "Instructor: Dina Koishiyeva")
         paragraph(f, .52, "Submission date: November 24, 2026")
         paragraph(f, .32, "Example report based on the preserved USGS GeoJSON snapshot and an executed Kafka and SQLite verification run.")
@@ -191,8 +192,9 @@ def build():
 
         f = page(pdf, 8, "Contributions and references")
         heading(f, .84, "12. Individual Contributions")
-        paragraph(f, .81, f"{STUDENT_NAME} — [Actual responsibilities and completed work to be entered by the student.]")
-        heading(f, .70, "13. References")
+        paragraph(f, .81, f"{YERDAULET_NAME} — Data ingestion and validation. Responsibilities include USGS API collection, Kafka publishing and consumption, and Pandera validation with error diagnostics.")
+        paragraph(f, .735, f"{NURALY_NAME} — Data preparation, storage, and analysis. Responsibilities include cleaning and deduplication, SQLite loading and repeat-load verification, and summary statistics and visualizations.")
+        heading(f, .64, "13. References")
         references = [
             ("U.S. Geological Survey · Earthquake Catalog API", "https://earthquake.usgs.gov/fdsnws/event/1/"),
             ("U.S. Geological Survey · GeoJSON Summary Format", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php"),
@@ -201,7 +203,7 @@ def build():
             ("SQLite · UPSERT", "https://www.sqlite.org/lang_upsert.html"),
         ]
         for i, (label, url) in enumerate(references):
-            y = .65 - i * .075
+            y = .60 - i * .07
             f.text(.09, y, label, size=11, color=NAVY)
             f.text(.09, y - .025, url, size=9, color=TEAL, url=url)
         heading(f, .23, "Run evidence")
